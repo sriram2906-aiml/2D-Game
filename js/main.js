@@ -27,6 +27,7 @@ let spawnTimer = 0;
 let tutorialCleared = false;
 let toast = "";
 let toastTimer = 0;
+let failureReason = "Your base has fallen. Regroup and try again.";
 let buttons = [];
 let pointerPuzzleDown = false;
 let lastFrame = 0;
@@ -44,6 +45,7 @@ function startLevel(nextLevel) {
   spawnIndex = 0;
   spawnTimer = WAVES[level][0].delay;
   tutorialCleared = nextLevel !== 1;
+  failureReason = "Your base has fallen. Regroup and try again.";
   resetPuzzle();
 }
 
@@ -105,9 +107,15 @@ function update(dt) {
   }
 
   if (battle.baseHp <= 0) {
+    failureReason = "Your base has fallen. Regroup and try again.";
     state = STATES.GAME_OVER;
   } else if (spawnIndex === wave.length && !battle.units.some((unit) => unit.side === "enemy")) {
-    state = level === 1 ? STATES.LEVEL_COMPLETE : STATES.VICTORY;
+    if (battle.enemiesKilled === wave.length && battle.enemiesBreached === 0) {
+      state = level === 1 ? STATES.LEVEL_COMPLETE : STATES.VICTORY;
+    } else {
+      failureReason = "Hostiles breached the perimeter. Defeat every enemy to secure the mission.";
+      state = STATES.GAME_OVER;
+    }
   }
 }
 
@@ -132,7 +140,12 @@ function draw() {
   if (paused) drawPauseOverlay();
   if (state === STATES.LEVEL_COMPLETE) drawModal("SECTOR CLEARED", "All 8 hostiles neutralized.", "NEXT LEVEL", onNextLevel);
   if (state === STATES.VICTORY) drawModal("VICTORY", "The battlefield is secure.", "PLAY AGAIN", onPlayAgain);
-  if (state === STATES.GAME_OVER) drawModal("BASE OVERRUN", "Your base has fallen. Regroup and try again.", "RESTART", onRestart);
+  if (state === STATES.GAME_OVER) drawModal(
+    battle.baseHp <= 0 ? "BASE OVERRUN" : "PERIMETER BREACHED",
+    failureReason,
+    "RESTART",
+    onRestart
+  );
 }
 
 function drawBackdrop() {
@@ -181,7 +194,7 @@ function drawHeader() {
   ctx.fillText(activeLevel, 480, 25);
   const wave = WAVES[level];
   const remaining = battle.units.filter((unit) => unit.side === "enemy").length;
-  const cleared = Math.max(0, spawnIndex - remaining);
+  const cleared = battle.enemiesKilled;
   const progress = cleared / wave.length;
   ctx.fillStyle = "#26384e";
   roundRect(ctx, 480, 37, 260, 8, 4);

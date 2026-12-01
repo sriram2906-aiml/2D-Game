@@ -33,6 +33,8 @@ export class Battle {
     this.baseHp = 100;
     this.enemyBaseHp = 100;
     this.score = 0;
+    this.enemiesKilled = 0;
+    this.enemiesBreached = 0;
     this.shake = 0;
   }
 
@@ -59,6 +61,7 @@ export class Battle {
     if (unit.hp <= 0) {
       unit.dead = true;
       if (unit.side === "enemy") {
+        this.enemiesKilled++;
         this.score += unit.type === "enemyHeavy" ? 120 : unit.type === "enemyArcher" ? 90 : 70;
       }
     }
@@ -105,6 +108,7 @@ export class Battle {
       }
       if (unit.side === "enemy" && unit.x <= ARENA.left + 8) {
         this.baseHp = Math.max(0, this.baseHp - 9);
+        this.enemiesBreached++;
         unit.dead = true;
         this.floaters.push({ x: ARENA.left + 14, y: unit.y - 12, value: "-9 BASE", color: COLORS.red, life: 0.85, maxLife: 0.85 });
         this.shake = Math.max(this.shake, 0.25);
