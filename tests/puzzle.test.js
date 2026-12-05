@@ -93,3 +93,23 @@ test("keyboard selection stays inside the board", () => {
     col: PUZZLE.columns - 1
   });
 });
+
+test("keyboard activation swaps adjacent tiles through normal match resolution", () => {
+  const puzzle = new Puzzle(() => {});
+  puzzle.grid = [
+    ["sword", "sword", "bow", "shield", "cog", "bow"],
+    ["bow", "sword", "sword", "cog", "shield", "sword"],
+    ["shield", "bow", "cog", "bow", "sword", "shield"],
+    ["cog", "shield", "bow", "sword", "cog", "bow"],
+    ["sword", "cog", "shield", "bow", "shield", "cog"],
+    ["bow", "shield", "cog", "cog", "bow", "sword"]
+  ];
+
+  puzzle.moveSelection(0, 2);
+  puzzle.activateSelection();
+  puzzle.moveSelection(1, 0);
+  puzzle.activateSelection();
+
+  assert.equal(puzzle.resolving, true);
+  assert.equal(puzzle.grid[0][2], "sword");
+});
