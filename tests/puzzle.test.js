@@ -24,3 +24,23 @@ test("cellAt maps board coordinates and excludes the outer edge", () => {
     null
   );
 });
+
+test("findMatches includes horizontal and vertical runs without duplicates", () => {
+  const puzzle = new Puzzle(() => {});
+  puzzle.grid = [
+    ["sword", "sword", "sword", "bow", "shield", "cog"],
+    ["bow", "bow", "sword", "bow", "shield", "cog"],
+    ["shield", "cog", "sword", "shield", "bow", "sword"],
+    ["cog", "shield", "bow", "cog", "sword", "bow"],
+    ["sword", "bow", "shield", "sword", "cog", "shield"],
+    ["bow", "shield", "cog", "bow", "shield", "cog"]
+  ];
+
+  const matches = puzzle.findMatches();
+
+  assert.equal(matches.length, 5);
+  assert.deepEqual(
+    matches.map(({ row, col }) => `${row},${col}`).sort(),
+    ["0,0", "0,1", "0,2", "1,2", "2,2"]
+  );
+});
