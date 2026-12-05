@@ -478,6 +478,12 @@ canvas.addEventListener("pointermove", (event) => {
   if (puzzle) puzzle.pointerMove(point.x, point.y);
 });
 
+canvas.addEventListener("pointerleave", () => {
+  mouse.x = -1;
+  mouse.y = -1;
+  if (puzzle) puzzle.pointerMove(-1, -1);
+});
+
 canvas.addEventListener("pointerdown", (event) => {
   const point = canvasPoint(event);
   mouse.x = point.x;
