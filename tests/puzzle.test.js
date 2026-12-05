@@ -44,3 +44,40 @@ test("findMatches includes horizontal and vertical runs without duplicates", () 
     ["0,0", "0,1", "0,2", "1,2", "2,2"]
   );
 });
+
+test("valid swaps resolve a match and report its tile type", () => {
+  const reportedMatches = [];
+  const puzzle = new Puzzle((match) => reportedMatches.push(match));
+  puzzle.grid = [
+    ["sword", "sword", "bow", "shield", "cog", "bow"],
+    ["bow", "sword", "sword", "cog", "shield", "sword"],
+    ["shield", "bow", "cog", "bow", "sword", "shield"],
+    ["cog", "shield", "bow", "sword", "cog", "bow"],
+    ["sword", "cog", "shield", "bow", "shield", "cog"],
+    ["bow", "shield", "cog", "cog", "bow", "sword"]
+  ];
+
+  puzzle.trySwap({ row: 0, col: 2 }, { row: 1, col: 2 });
+
+  assert.equal(puzzle.resolving, true);
+  assert.deepEqual(reportedMatches, [{ type: "sword", count: 3, veteran: false }]);
+});
+
+test("swaps that create no match are reverted", () => {
+  const puzzle = new Puzzle(() => {});
+  puzzle.grid = [
+    ["sword", "bow", "shield", "cog", "sword", "bow"],
+    ["bow", "shield", "cog", "sword", "bow", "shield"],
+    ["shield", "cog", "sword", "bow", "shield", "cog"],
+    ["cog", "sword", "bow", "shield", "cog", "sword"],
+    ["sword", "bow", "shield", "cog", "sword", "bow"],
+    ["bow", "shield", "cog", "sword", "bow", "shield"]
+  ];
+  const original = puzzle.grid.map((row) => [...row]);
+
+  puzzle.trySwap({ row: 0, col: 0 }, { row: 0, col: 1 });
+
+  assert.deepEqual(puzzle.grid, original);
+  assert.equal(puzzle.resolving, false);
+  assert.ok(puzzle.invalidSwap > 0);
+});
