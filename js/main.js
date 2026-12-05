@@ -488,6 +488,18 @@ canvas.addEventListener("pointercancel", () => {
   pointerPuzzleDown = false;
 });
 
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  const activeMission = state === STATES.LEVEL_1 || state === STATES.LEVEL_2;
+  if ((key === "escape" || key === "p") && activeMission) {
+    paused = !paused;
+    event.preventDefault();
+  } else if (key === "r" && (activeMission || state === STATES.GAME_OVER)) {
+    onRestart();
+    event.preventDefault();
+  }
+});
+
 function onRestart() {
   elapsed = 0;
   startLevel(level);
