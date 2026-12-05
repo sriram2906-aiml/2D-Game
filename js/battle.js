@@ -92,7 +92,7 @@ export class Battle {
           if (unit.stats.projectile) {
             this.projectiles.push({
               x: unit.x + direction * unit.radius, y: unit.y - 3,
-              target, targetSide: target.side, damage,
+              target, targetSide: target.side, lane: target.lane, damage,
               speed: 360, color: unit.side === "player" ? COLORS.cyan : COLORS.red
             });
           } else {
@@ -121,7 +121,9 @@ export class Battle {
     for (const projectile of this.projectiles) {
       if (!projectile.target || projectile.target.dead) {
         projectile.target = this.units
-          .filter((unit) => !unit.dead && unit.side === projectile.targetSide)
+          .filter((unit) =>
+            !unit.dead && unit.side === projectile.targetSide && unit.lane === projectile.lane
+          )
           .sort((a, b) => Math.abs(a.x - projectile.x) - Math.abs(b.x - projectile.x))[0];
         if (!projectile.target) continue;
       }
