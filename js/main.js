@@ -532,6 +532,14 @@ window.addEventListener("keydown", (event) => {
   }
 });
 
+document.addEventListener("visibilitychange", () => {
+  const activeMission = state === STATES.LEVEL_1 || state === STATES.LEVEL_2;
+  if (document.hidden && activeMission && !paused) {
+    paused = true;
+    announce("Mission paused while this tab is hidden.");
+  }
+});
+
 function onRestart() {
   elapsed = 0;
   startLevel(level);
