@@ -1,0 +1,8 @@
+{
+  "name": "g0090-battle-puzzle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
