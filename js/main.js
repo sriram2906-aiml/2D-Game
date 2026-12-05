@@ -39,11 +39,13 @@ function resetPuzzle() {
   puzzle = new Puzzle(handleMatch);
 }
 
-function startLevel(nextLevel) {
+function startLevel(nextLevel, carryScore = false) {
+  const previousScore = carryScore ? battle.score : 0;
   level = nextLevel;
   state = nextLevel === 1 ? STATES.LEVEL_1 : STATES.LEVEL_2;
   paused = false;
   battle = new Battle();
+  battle.score = previousScore;
   hazards = new HazardSystem();
   spawnIndex = 0;
   spawnTimer = WAVES[level][0].delay;
@@ -546,7 +548,7 @@ function onRestart() {
 }
 
 function onNextLevel() {
-  startLevel(2);
+  startLevel(2, true);
 }
 
 function onPlayAgain() {
