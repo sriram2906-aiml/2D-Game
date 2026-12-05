@@ -2,6 +2,7 @@ import { ARENA, COLORS, HEIGHT, LANES, PUZZLE, WAVES, WIDTH } from "./config.js"
 import { Battle } from "./battle.js";
 import { HazardSystem } from "./hazards.js";
 import { Puzzle } from "./puzzle.js";
+import { loadBestScore, saveBestScore } from "./records.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -28,6 +29,7 @@ let tutorialCleared = false;
 let toast = "";
 let toastTimer = 0;
 let failureReason = "Your base has fallen. Regroup and try again.";
+let bestScore = loadBestScore();
 let buttons = [];
 let pointerPuzzleDown = false;
 let lastFrame = 0;
@@ -93,6 +95,7 @@ function update(dt) {
   puzzle.update(dt);
   if (state === STATES.LEVEL_2) hazards.update(dt, battle);
   battle.update(dt);
+  if (battle.score > bestScore) bestScore = saveBestScore(battle.score);
 
   const wave = WAVES[level];
   if (spawnIndex < wave.length) {
