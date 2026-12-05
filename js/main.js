@@ -384,6 +384,9 @@ function drawStartScreen() {
   ctx.fillStyle = COLORS.muted;
   ctx.font = "500 14px Rajdhani, sans-serif";
   ctx.fillText("Mouse: drag tiles or click two adjacent tiles · Pause and restart are always available", WIDTH / 2, 577);
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = "600 13px Orbitron, sans-serif";
+  ctx.fillText(`BEST SCORE  ${String(bestScore).padStart(5, "0")}`, WIDTH / 2, 612);
 }
 
 function drawPauseOverlay() {
@@ -419,7 +422,11 @@ function drawModal(title, subtitle, buttonLabel, onClick) {
   ctx.fillText(subtitle, WIDTH / 2, 357);
   ctx.fillStyle = COLORS.gold;
   ctx.font = "600 13px Orbitron, sans-serif";
-  ctx.fillText(`FINAL SCORE  ${String(battle.score).padStart(5, "0")}     TIME  ${formatTime(elapsed)}`, WIDTH / 2, 396);
+  ctx.fillText(
+    `SCORE ${String(battle.score).padStart(5, "0")}   BEST ${String(bestScore).padStart(5, "0")}   TIME ${formatTime(elapsed)}`,
+    WIDTH / 2,
+    396
+  );
   addButton(buttonLabel, 530, 425, 220, 48, onClick, "primary");
 }
 
