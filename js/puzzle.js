@@ -7,6 +7,7 @@ export class Puzzle {
     this.onMatch = onMatch;
     this.grid = [];
     this.selected = null;
+    this.keyboardAnchor = null;
     this.dragStart = null;
     this.previousSelection = null;
     this.resolving = false;
@@ -47,6 +48,7 @@ export class Puzzle {
     if (this.resolving) return false;
     const cell = this.cellAt(x, y);
     if (!cell) return false;
+    this.keyboardAnchor = null;
     this.dragStart = cell;
     this.previousSelection = this.selected;
     this.selected = cell;
@@ -81,6 +83,29 @@ export class Puzzle {
   pointerCancel() {
     this.dragStart = null;
     this.previousSelection = null;
+  }
+
+  moveSelection(rowDelta, colDelta) {
+    if (this.resolving) return false;
+    const current = this.selected || { row: 0, col: 0 };
+    this.selected = {
+      row: Math.max(0, Math.min(PUZZLE.rows - 1, current.row + rowDelta)),
+      col: Math.max(0, Math.min(PUZZLE.columns - 1, current.col + colDelta))
+    };
+    return true;
+  }
+
+  activateSelection() {
+    if (this.resolving) return false;
+    if (!this.selected) this.selected = { row: 0, col: 0 };
+    if (!this.keyboardAnchor) {
+      this.keyboardAnchor = this.selected;
+      return true;
+    }
+    const anchor = this.keyboardAnchor;
+    this.keyboardAnchor = null;
+    this.trySwap(anchor, this.selected);
+    return true;
   }
 
   trySwap(a, b) {

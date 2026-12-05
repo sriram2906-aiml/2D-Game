@@ -81,3 +81,15 @@ test("swaps that create no match are reverted", () => {
   assert.equal(puzzle.resolving, false);
   assert.ok(puzzle.invalidSwap > 0);
 });
+
+test("keyboard selection stays inside the board", () => {
+  const puzzle = new Puzzle(() => {});
+
+  puzzle.moveSelection(-1, -1);
+  assert.deepEqual(puzzle.selected, { row: 0, col: 0 });
+  puzzle.moveSelection(PUZZLE.rows, PUZZLE.columns);
+  assert.deepEqual(puzzle.selected, {
+    row: PUZZLE.rows - 1,
+    col: PUZZLE.columns - 1
+  });
+});

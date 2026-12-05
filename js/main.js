@@ -491,7 +491,19 @@ canvas.addEventListener("pointercancel", () => {
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   const activeMission = state === STATES.LEVEL_1 || state === STATES.LEVEL_2;
-  if ((key === "escape" || key === "p") && activeMission) {
+  if (activeMission && !paused && key.startsWith("arrow")) {
+    const movement = {
+      arrowup: [-1, 0],
+      arrowright: [0, 1],
+      arrowdown: [1, 0],
+      arrowleft: [0, -1]
+    }[key];
+    puzzle.moveSelection(...movement);
+    event.preventDefault();
+  } else if (activeMission && !paused && (key === "enter" || key === " ")) {
+    puzzle.activateSelection();
+    event.preventDefault();
+  } else if ((key === "escape" || key === "p") && activeMission) {
     paused = !paused;
     event.preventDefault();
   } else if (key === "r" && (activeMission || state === STATES.GAME_OVER)) {
