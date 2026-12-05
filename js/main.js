@@ -6,6 +6,7 @@ import { loadBestScore, saveBestScore } from "./records.js";
 
 const canvas = document.querySelector("#gameCanvas");
 const ctx = canvas.getContext("2d");
+const liveStatus = document.querySelector("#gameStatus");
 const STATES = {
   START: "START",
   LEVEL_1: "LEVEL_1",
@@ -49,6 +50,7 @@ function startLevel(nextLevel) {
   tutorialCleared = nextLevel !== 1;
   failureReason = "Your base has fallen. Regroup and try again.";
   resetPuzzle();
+  announce(`Level ${nextLevel} mission started.`);
 }
 
 function handleMatch({ type, count, veteran }) {
@@ -86,6 +88,11 @@ function handleMatch({ type, count, veteran }) {
 function showToast(message) {
   toast = message;
   toastTimer = 2.2;
+  announce(message);
+}
+
+function announce(message) {
+  liveStatus.textContent = message;
 }
 
 function update(dt) {
@@ -112,12 +119,15 @@ function update(dt) {
   if (battle.baseHp <= 0) {
     failureReason = "Your base has fallen. Regroup and try again.";
     state = STATES.GAME_OVER;
+    announce(failureReason);
   } else if (spawnIndex === wave.length && !battle.units.some((unit) => unit.side === "enemy")) {
     if (battle.enemiesKilled === wave.length && battle.enemiesBreached === 0) {
       state = level === 1 ? STATES.LEVEL_COMPLETE : STATES.VICTORY;
+      announce(state === STATES.VICTORY ? "Victory. The battlefield is secure." : "Sector cleared. Proceed to the next level.");
     } else {
       failureReason = "Hostiles breached the perimeter. Defeat every enemy to secure the mission.";
       state = STATES.GAME_OVER;
+      announce(failureReason);
     }
   }
 }
